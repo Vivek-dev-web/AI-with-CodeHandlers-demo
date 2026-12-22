@@ -1,0 +1,98 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AI with CodeHandlers · Project lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ef;color:#14202f;font:16px/1.5 system-ui;margin:0}header,main{max-width:1240px;padding:24px 4vw;margin:auto}header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #d8dad6}header svg{width:190px;height:auto}small{font:bold 12px monospace;letter-spacing:1px}main{display:grid;grid-template-columns:285px 1fr;gap:32px}nav{display:grid;align-content:start;gap:4px}button,input,select,textarea{font:inherit;border:0;border-radius:9px;padding:12px;cursor:pointer}nav button{text-align:left;background:transparent;font-size:14px;padding:10px;color:inherit}nav button:hover{background:#e9e5df}nav button[aria-current=true],aside{background:#14202f;color:white}nav span{color:#e8590c;font:bold 14px monospace;margin-right:10px}section{min-width:0}h1{font-size:clamp(30px,4vw,50px);line-height:1.08;letter-spacing:-.045em;margin:12px 0}p{color:#495869}form{padding:22px;background:white;border-radius:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;align-items:end}input,select,textarea{width:100%;background:#f3f5f5;margin-top:6px;color:#14202f;border:1px solid #dfe5e7}textarea{height:120px}label{font-size:15px;font-weight:600}form button{background:#ff833f;font-weight:bold;color:#14202f;grid-column:1/-1}aside{padding:25px;border-radius:18px;margin:20px 0}aside p{color:#bdcddb;margin-bottom:0;font-size:14px}aside small{color:#9cded8}h2{margin:8px 0;font-size:26px;line-height:1.25}article{display:flex;justify-content:space-between;gap:10px;margin-top:14px}article b{text-align:right}i{display:block;background:#9cded8;height:7px;border-radius:6px;margin-top:6px}footer button{background:#e6e6de;color:inherit}a{color:inherit}#mobile{display:none}@media(max-width:800px){main{display:block}nav{display:none}#mobile{display:block;margin:0 0 24px}header small{text-align:right}header svg{width:150px}footer{flex-wrap:wrap}}
+</style>
+<header><svg xmlns="http://www.w3.org/2000/svg" width="2048" height="480" viewBox="0 0 512 120"><title>CodeHandlers IT Solutions</title><g transform="translate(6 6) scale(3.375)"><rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#14202F" stroke="none" />
+      <path
+        d="M13.5 8 7 16l6.5 8"
+        stroke="#FFFFFF"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path d="M22.5 7.5v17" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M11.5 16h11" stroke="#E8590C" stroke-width="2.6" stroke-linecap="round" />
+    </g><text x="131" y="66" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#14202F" >Code<tspan fill="#E8590C">Handlers</tspan></text><text x="134" y="103" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#14202F" letter-spacing="8">IT SOLUTIONS</text></svg><small>AI WITH CODEHANDLERS / LAB</small></header>
+<main><nav id=menu></nav><section><select id=mobile aria-label="Choose project"></select><small id=kind></small><h1 id=title></h1><p id=desc></p><form id=demo></form><aside id=result aria-live=polite></aside><footer><a id=reference target=_blank rel=noopener>Databricks reference ↗</a><button id=next>Next project →</button></footer><p>Offline demo · Synthetic data · No Databricks connection</p><a href="https://codehandlersitsolutions.com/services">codehandlersitsolutions.com</a></section></main>
+<script>
+const words=s=>s.toLowerCase().match(/[a-z0-9]+/g)||[]
+const money=x=>'₹'+x.toLocaleString('en-IN',{maximumFractionDigits:2})
+const sales=[['Enterprise',6,8000],['Growth',8,4000],['Starter',10,2000]]
+function analyse(q,price){
+let a=sales.map(([name,n,p],i)=>({name,n,p:i?p:price,total:n*(i?p:price)})),sum=a.reduce((s,x)=>s+x.total,0)
+let k=/average|per customer|arpu|spend/i.test(q)?'p':/customers|accounts|subscribers/i.test(q)?'n':/revenue|sales|plan/i.test(q)?'total':null
+if(!k)throw Error('Ask about revenue, customers or average spend.')
+a.sort((x,y)=>y[k]-x[k])
+let value=x=>k==='n'?x.n+' customers':k==='p'?money(x.p)+' per customer':money(x.total)+' · '+(100*x.total/sum).toFixed(1)+'%'
+return [a.filter(x=>x[k]===a[0][k]).map(x=>x.name).join(' & ')+' leads · '+value(a[0]),a.map(x=>[x.name,value(x),x[k]/a[0][k]]),'Q3 sample · '+money(sum)+' revenue across 24 customers. Each customer buys one plan.']
+}
+const docs=[['India','Remote work','Employees in India may work remotely two days per week.','HR handbook §4'],['UK','Remote work','UK employees may work remotely three days per week.','HR handbook §6'],['India','Leave','Request annual leave seven days in advance.','HR handbook §8'],['UK','Leave','Request annual leave fourteen days in advance.','HR handbook §9']]
+const pages=[['All','Payment terms','Pay invoices within 30 days of issue.','p. 12'],['All','Renewal notice','Give written notice 60 days before renewal.','p. 47'],['All','Support response','Support responds within four business hours.','p. 72']]
+function retrieve(q,region,data){
+let tokens=s=>new Set(words(s).map(x=>x.replace(/ly$|s$/,'')).filter(x=>!['a','to','the','in','day','how','do','of','i','many','per','before','what','is','can','hour','for','are','within','we'].includes(x)))
+let terms=tokens(q),scores=data.filter(d=>d[0]===region).map(d=>[d,[...tokens(d[1]+' '+d[2])].filter(x=>terms.has(x)).length]).sort((a,b)=>b[1]-a[1])
+if(!scores[0]?.[1]||scores[0][1]===scores[1]?.[1])return ['No unique match',[],'Try a more specific question.']
+let [d]=scores[0];return [d[2],[[d[1],d[3]]],'Source excerpt · '+region+' · keyword retrieval']
+}
+function invoice(s){
+let vals=['subtotal','tax','total'].map(k=>{let m=s.match(new RegExp('^'+k+'[ :₹]*([0-9,]+(?:[.][0-9]{1,2})?) *$','im'));if(!m||!/^([0-9]+|[0-9]{1,3}(,[0-9]{3})+)([.][0-9]+)?$/.test(m[1]))throw Error('Check the '+k+' line. Use one amount per line.');return Math.round(Number(m[1].replaceAll(',',''))*100)})
+if(s.trim().split(/\n/).length!==3)throw Error('This example supports exactly three lines.')
+let [a,b,c]=vals,d=a+b-c;return [d?'Review · '+money(Math.abs(d)/100)+(d>0?' short':' over'):'Totals agree',[['Expected',money((a+b)/100)],['Extracted',money(c/100)]],'Simple invoices only · no discounts or shipping.']
+}
+function retry(mode){
+let src=[1,2,3,4,5],prior=src.slice(0,3),result=mode==='Append'?[...prior,...src]:[...new Set([...prior,...src])]
+return [result.length-5+' duplicate rows',[['Before retry',prior.join(', ')],['After retry',result.join(', ')]],'The job stopped after writing three of five IDs. Compare append with an upsert keyed by ID.']
+}
+const sigmoid=z=>1/(1+Math.exp(-z))
+function churn(days,tickets){
+let train=[[1,0,0],[3,1,0],[7,0,0],[9,1,0],[18,0,0],[2,3,0],[20,2,1],[25,1,1],[29,0,1],[14,4,1],[4,5,1],[28,3,1]],w=[0,0,0],features=(d,t)=>[1,(d-15)/15,(t-2)/2],predict=x=>sigmoid(x.reduce((s,v,i)=>s+w[i]*v,0))
+for(let i=0;i<500;i++)for(let [d,t,y] of train){let x=features(d,t),err=y-predict(x);w=w.map((v,j)=>v+.03*(err*x[j]-.025*v))}
+let score=(d,t)=>Math.round(100*predict(features(d,t))),p=score(days,tickets)
+return ['Model score · '+p+'/100',[['Selected customer',p,p/100],['Active yesterday, no tickets',score(1,0),score(1,0)/100]],'Logistic regression trained on 12 invented customers. Uncalibrated teaching example. Inputs precede the 30-day outcome window.']
+}
+const tickets={Billing:['invoice tax payment refund charged twice','duplicate charge card refund payment','billing error charged again'],Cancellations:['cancel subscription stop plan','cancelled last week close account','end membership cancellation stop'],Access:['locked account login password','cannot sign in reset password','access login blocked']}
+function classify(s){
+let dict=new Set(words(Object.values(tickets).flat().join(' '))),x=words(s).filter(w=>dict.has(w))
+if(!x.length)return ['Manual review',[],'No recognized terms. Try “charged twice” or “reset password”.']
+let scores=Object.entries(tickets).map(([k,v])=>{let tokens=words(v.join(' '));return [k,x.reduce((p,w)=>p+Math.log((1+tokens.filter(z=>z===w).length)/(tokens.length+dict.size)),0)]}).sort((a,b)=>b[1]-a[1]),peak=scores[0][1];scores.forEach(v=>v[1]=Math.exp(v[1]-peak));let total=scores.reduce((p,v)=>p+v[1],0)
+return [scores[0][1]/total<.68?'Manual review':scores[0][0],scores.map(([k,p])=>[k,Math.round(100*p/total)+'%',p/total]),'Naive Bayes · nine sample tickets · review below 68%. Matched terms: '+x.join(', ')]
+}
+function join(n,p){return [money((n-1)*p)+' overcount',[['Order amount',money(p)],['After joining '+n+' items',money(n*p)],['Group items before joining',money(p)]],'One order appears once per item in a join. Sum at the order level to avoid duplicates.']}
+function fresh(age,max){return [age>max?'Stale source':'Within threshold',[['Report age','0 min'],['Source age',age+' min'],['Allowed delay',max+' min']],'A successful refresh can still copy old records.']}
+function judge(kind,ans){let correct=kind==='Standard',pass=(ans==='Yes')===correct;return [pass?'Answer matches policy':'Incorrect answer',[['Question','Return a '+kind.toLowerCase()+' item on day 10?'],['Expected',correct?'Yes':'No'],['Assistant',ans]],'Policy §4 · Standard items may be returned within 30 days. Custom items are excluded.']}
+function access(role){let rows=[['North','Asha'],['West','Dev'],['South','Tara']].filter(x=>role==='National'||x[0]===role);return [rows.length+' visible account'+(rows.length===1?'':'s'),rows.map(([r,n])=>[r,role==='National'?n:n[0]+'•••']),'Display simulation only. Real row and column controls must run on the server.']}
+function release(v,limit){let errors={v1:2,v2:9},bad=errors[v]>limit;return [bad?(v==='v2'&&errors.v1<=limit?'Roll back to v1':'Pause for review'):'Keep '+v,[['v1 failures','2 / 100'],['v2 failures','9 / 100'],['Allowed rate',limit+'%']],'Both versions were tested on the same 100 fictional requests. No live deployment changes.']}
+const labs=[
+['Ask the sales dashboard','Intent rules','Which Q3 plan leads? Change Enterprise pricing to see when the answer flips.',[['Question','Which plan led revenue?'],['Enterprise price (₹)',8000,1,50000]],analyse],
+['Find the right handbook','Retrieval','Search the policy for one region. Switch regions and ask again.',[['Question','How often can I work remotely?'],['Region',['India','UK']]],(q,r)=>retrieve(q,r,docs)],
+['Catch the missing tax','Validation','Correct the total to 56,640 and run the check again.',[['Invoice text','Subtotal: 48,000\nTax: 8,640\nTotal: 48,000']],invoice],
+['Replay a failed batch','Simulation','Compare two ways to retry a partial write.',[['Retry strategy',['Append','Upsert']]],retry],
+['Predict customer churn','Machine learning','Compare the model score for active and inactive customers.',[['Days inactive',24,0,30],['Open tickets',3,0,5]],churn],
+['Route a support ticket','Machine learning','Try a mixed request, then a clear request. Use fictional data only.',[['Ticket','I cancelled last week. Why was I charged again?']],classify],
+['Find the renewal deadline','Retrieval','Search three sample contract excerpts. Try “payment terms” next.',[['Question','How much notice before renewal?']],q=>retrieve(q,'All',pages)],
+['Detect a join error','Simulation','Add line items to a single order without changing its total.',[['Line items',2,1,100],['Order value (₹)',500,1,100000]],join],
+['Check data freshness','Validation','The dashboard just refreshed. How old is the latest source record?', [['Source age in minutes',720,0,10080],['Maximum delay in minutes',60,0,10080]],fresh],
+['Test an AI answer','Validation','Check a proposed answer against a known exception.',[['Item type',['Custom','Standard']],['Proposed answer',['Yes','No']]],judge],
+['Preview account access','Simulation','Compare the same report under different roles.',[['Manager scope',['North','South','West','National']]],access],
+['Make a rollback decision','Simulation','Choose the active model and a release threshold.',[['Serving version',['v2','v1']],['Allowed failure rate (%)',5,0,100]],release]]
+
+const refs=["https://docs.databricks.com/aws/en/genie-agents/monitor","https://docs.databricks.com/aws/en/ai-search/ai-search","https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_extract","https://docs.databricks.com/aws/en/jobs/repair-job-failures","https://docs.databricks.com/aws/en/machine-learning/automl/classification","https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_classify","https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document","https://docs.databricks.com/aws/en/notebooks/code-assistant","https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/anomaly-detection","https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/concepts/judges","https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/","https://docs.databricks.com/aws/en/mlflow/mlflow-3-install"],$=id=>document.getElementById(id),num=i=>('0'+(i+1)).slice(-2)
+function render(i){
+let [name,kind,description,fields,fn]=labs[i]
+$('menu').innerHTML=labs.map(([title],j)=>`<button aria-current="${i===j}" onclick="gotoLab(${j})"><span>${num(j)}</span>${title}</button>`).join('')
+$('mobile').innerHTML=labs.map(([title],j)=>`<option value="${j}">${num(j)} · ${title}</option>`).join('')
+$('mobile').value=i;$('mobile').onchange=e=>gotoLab(+e.target.value)
+$('kind').textContent='EPISODE '+num(i)+' / '+kind.toUpperCase()
+$('title').textContent=name;$('desc').textContent=description;$('reference').href=refs[i]
+$('demo').innerHTML=fields.map(([label,v,min,max],j)=>'<label>'+label+(Array.isArray(v)?'<select>'+v.map(x=>'<option>'+x+'</option>').join('')+'</select>':typeof v==='number'?`<input required type=number value="${v}" min="${min}" max="${max}">`:v.includes('\n')?'<textarea required>'+v+'</textarea>':'<input required value="'+v+'">')+'</label>').join('')+'<button>Run example →</button>'
+$('next').onclick=()=>gotoLab((i+1)%12)
+function run(){
+let vals=fields.map((f,j)=>{let el=$('demo').elements[j];return el.type==='number'?el.valueAsNumber:el.value})
+try{let [answer,rows,note]=fn(...vals)
+$('result').innerHTML='<small>RESULT</small><h2>'+answer+'</h2>'+rows.map(([k,v,w])=>'<article><span>'+k+'</span><b>'+v+'</b></article>'+(w===undefined?'':'<i style="width:'+100*w+'%"></i>')).join('')+'<p>'+note+'</p>'
+}catch(e){$('result').textContent=e.message}}
+$('demo').onsubmit=e=>{e.preventDefault();run()};run()}
+function gotoLab(i){location.hash='episode-'+num(i)}
+function load(){let i=Number(location.hash.split('-')[1])-1;render(labs[i]?i:0)}
+window.onhashchange=load;load()
+</script>
